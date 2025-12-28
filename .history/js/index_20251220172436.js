@@ -1,0 +1,546 @@
+// ============================================
+//  NAVBAR ACTIVE LINK ON SCROLL
+// ============================================
+document.addEventListener("DOMContentLoaded", function () {
+  const navLinks = document.querySelectorAll(".nav-links a");
+  const sections = document.querySelectorAll("section[id]");
+
+  function setActiveLink() {
+    let current = "";
+    const scrollY = window.pageYOffset;
+
+    sections.forEach((section) => {
+      const sectionHeight = section.offsetHeight;
+      const sectionTop = section.offsetTop - 100;
+
+      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+        current = section.getAttribute("id");
+      }
+    });
+
+    navLinks.forEach((link) => {
+      link.classList.remove("active");
+      if (link.getAttribute("href") === `#${current}`) {
+        link.classList.add("active");
+      }
+    });
+  }
+
+  window.addEventListener("scroll", setActiveLink);
+  window.addEventListener("load", setActiveLink);
+
+  // ============================================
+  //  DARK/LIGHT THEME TOGGLE
+  // ============================================
+  const themeToggleButton = document.getElementById("theme-toggle-button");
+  const themeToggleCircle = document.querySelector(".theme-toggle-circle");
+  const htmlElement = document.documentElement;
+
+  const savedTheme = localStorage.getItem("theme") || "light";
+
+  if (savedTheme === "dark") {
+    htmlElement.classList.add("dark");
+    themeToggleButton.setAttribute("aria-pressed", "true");
+    themeToggleCircle.classList.add("dark:translate-x-8");
+  } else {
+    htmlElement.classList.remove("dark");
+    themeToggleButton.setAttribute("aria-pressed", "false");
+    themeToggleCircle.classList.remove("dark:translate-x-8");
+  }
+
+  function toggleTheme() {
+    if (htmlElement.classList.contains("dark")) {
+      htmlElement.classList.remove("dark");
+      themeToggleButton.setAttribute("aria-pressed", "false");
+      themeToggleCircle.classList.remove("dark:translate-x-8");
+      localStorage.setItem("theme", "light");
+    } else {
+      htmlElement.classList.add("dark");
+      themeToggleButton.setAttribute("aria-pressed", "true");
+      themeToggleCircle.classList.add("dark:translate-x-8");
+      localStorage.setItem("theme", "dark");
+    }
+  }
+
+  themeToggleButton.addEventListener("click", toggleTheme);
+
+  // ============================================
+  //  PORTFOLIO FILTERING
+  // ============================================
+  const portfolioFilters = document.querySelectorAll(".portfolio-filter");
+  const portfolioItems = document.querySelectorAll(".portfolio-item");
+
+  function filterPortfolio(category) {
+    portfolioItems.forEach((item) => {
+      if (
+        category === "all" ||
+        item.getAttribute("data-category") === category
+      ) {
+        item.style.display = "block";
+        setTimeout(() => {
+          item.style.opacity = "1";
+          item.style.transform = "scale(1)";
+        }, 50);
+      } else {
+        item.style.opacity = "0";
+        item.style.transform = "scale(0.8)";
+        setTimeout(() => {
+          item.style.display = "none";
+        }, 300);
+      }
+    });
+
+    portfolioFilters.forEach((button) => {
+      button.classList.remove("active");
+      button.setAttribute("aria-pressed", "false");
+
+      if (button.getAttribute("data-filter") === category) {
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
+
+        button.classList.add(
+          "bg-linear-to-r",
+          "from-primary",
+          "to-secondary",
+          "text-white"
+        );
+        button.classList.remove(
+          "bg-white",
+          "dark:bg-slate-800",
+          "text-slate-600",
+          "dark:text-slate-300"
+        );
+      } else {
+        button.classList.remove(
+          "bg-linear-to-r",
+          "from-primary",
+          "to-secondary",
+          "text-white"
+        );
+        button.classList.add(
+          "bg-white",
+          "dark:bg-slate-800",
+          "text-slate-600",
+          "dark:text-slate-300"
+        );
+      }
+    });
+  }
+
+  portfolioFilters.forEach((button) => {
+    button.addEventListener("click", function () {
+      const filterValue = this.getAttribute("data-filter");
+      filterPortfolio(filterValue);
+    });
+  });
+
+  var carousel = document.getElementById("testimonials-carousel");
+  var nextBtn = document.getElementById("next-testimonial");
+  var prevBtn = document.getElementById("prev-testimonial");
+  var indicators = document.querySelectorAll(".carousel-indicator");
+  var cards = document.querySelectorAll(".testimonial-card");
+  var currentIndex = 0;
+  var totalCards = cards.length;
+
+  function getVisibleCount() {
+    if (window.innerWidth >= 1024) return 3;
+    if (window.innerWidth >= 640) return 2;
+    return 1;
+  }
+
+  function updateCarousel() {
+    var visible = getVisibleCount();
+    var maxIndex = totalCards - visible;
+    if (currentIndex > maxIndex) currentIndex = maxIndex;
+    if (currentIndex < 0) currentIndex = 0;
+    var movePercentage = currentIndex * (100 / visible);
+    carousel.style.transform = "translateX(" + movePercentage + "%)";
+    updateIndicators();
+  }
+
+  function updateIndicators() {
+    for (var i = 0; i < indicators.length; i++) {
+      var dot = indicators[i];
+      var dotIndex = parseInt(dot.getAttribute("data-index"));
+      dot.style.transform = "scale(1)";
+      dot.style.opacity = "0.5";
+      dot.style.transition = "all 0.3s ease";
+      dot.classList.remove("bg-accent");
+      dot.classList.add("bg-slate-400", "dark:bg-slate-600");
+      dot.setAttribute("aria-selected", "false");
+      if (dotIndex === currentIndex || (currentIndex >= 3 && dotIndex === 3)) {
+        dot.style.transform = "scale(1.4)";
+        dot.style.opacity = "1";
+        dot.classList.remove("bg-slate-400", "dark:bg-slate-600");
+        dot.classList.add("bg-accent");
+        dot.setAttribute("aria-selected", "true");
+      }
+    }
+  }
+
+  nextBtn.onclick = function () {
+    var visible = getVisibleCount();
+    if (currentIndex < totalCards - visible) {
+      currentIndex++;
+    } else {
+      currentIndex = 0;
+    }
+    updateCarousel();
+  };
+
+  prevBtn.onclick = function () {
+    if (currentIndex > 0) {
+      currentIndex--;
+    } else {
+      var visible = getVisibleCount();
+      currentIndex = totalCards - visible;
+    }
+    updateCarousel();
+  };
+
+  for (var i = 0; i < indicators.length; i++) {
+    indicators[i].onclick = function () {
+      var dotIndex = parseInt(this.getAttribute("data-index"));
+      currentIndex = dotIndex;
+      updateCarousel();
+    };
+  }
+
+  window.addEventListener("resize", function () {
+    updateCarousel();
+  });
+  updateCarousel();
+  // ============================================
+  //  SETTINGS SIDEBAR (CUSTOMIZATION)
+  // ============================================
+  const settingsToggle = document.getElementById("settings-toggle");
+  const settingsSidebar = document.getElementById("settings-sidebar");
+  const closeSettings = document.getElementById("close-settings");
+  const resetSettings = document.getElementById("reset-settings");
+  const fontOptions = document.querySelectorAll(".font-option");
+  const themeColorsGrid = document.getElementById("theme-colors-grid");
+
+  if (settingsToggle && settingsSidebar) {
+    settingsToggle.addEventListener("click", function () {
+      settingsSidebar.classList.remove("translate-x-full");
+      settingsSidebar.setAttribute("aria-hidden", "false");
+      this.setAttribute("aria-expanded", "true");
+    });
+
+    closeSettings.addEventListener("click", function () {
+      settingsSidebar.classList.add("translate-x-full");
+      settingsSidebar.setAttribute("aria-hidden", "true");
+      settingsToggle.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  fontOptions.forEach((option) => {
+    option.addEventListener("click", function () {
+      const selectedFont = this.getAttribute("data-font");
+
+      fontOptions.forEach((opt) => {
+        opt.classList.remove("active");
+        opt.setAttribute("aria-checked", "false");
+      });
+      this.classList.add("active");
+      this.setAttribute("aria-checked", "true");
+
+      document.body.classList.remove(
+        "font-alexandria",
+        "font-tajawal",
+        "font-cairo"
+      );
+      document.body.classList.add(`font-${selectedFont}`);
+
+      localStorage.setItem("selectedFont", selectedFont);
+    });
+  });
+
+  const savedFont = localStorage.getItem("selectedFont") || "tajawal";
+  document.body.classList.add(`font-${savedFont}`);
+  fontOptions.forEach((option) => {
+    if (option.getAttribute("data-font") === savedFont) {
+      option.classList.add("active");
+      option.setAttribute("aria-checked", "true");
+    }
+  });
+
+  const themeColors = [
+    {
+      name: "purple",
+      primary: "#8b5cf6",
+      secondary: "#7c3aed",
+      accent: "#a78bfa",
+    },
+    {
+      name: "pink",
+      primary: "#ef0baeff",
+      secondary: "#dc2626",
+      accent: "#f9894cff",
+    },
+    {
+      name: "green",
+      primary: "#10b981",
+      secondary: "#059669",
+      accent: "#34d399",
+    },
+    {
+      name: "blue",
+      primary: "#06b6d4",
+      secondary: "#0891b2",
+      accent: "#22d3ee",
+    },
+    {
+      name: "red",
+      primary: "#ef4444",
+      secondary: "#dc2626",
+      accent: "#f87171",
+    },
+    {
+      name: "orange",
+      primary: "#f8b31eff",
+      secondary: "#ff7328ff",
+      accent: "#f8b31eff",
+    },
+  ];
+
+  if (themeColorsGrid) {
+    themeColors.forEach((color, index) => {
+      const colorButton = document.createElement("button");
+      colorButton.className =
+        "w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 shadow-md hover:scale-110 transition-transform duration-300 cursor-pointer";
+      colorButton.style.backgroundColor = color.primary;
+      colorButton.setAttribute("aria-label", ` ${color.name}`);
+      colorButton.setAttribute("data-color-index", index);
+
+      colorButton.addEventListener("click", function () {
+        document.documentElement.style.setProperty(
+          "--color-primary",
+          color.primary
+        );
+        document.documentElement.style.setProperty(
+          "--color-secondary",
+          color.secondary
+        );
+        document.documentElement.style.setProperty(
+          "--color-accent",
+          color.accent
+        );
+
+        localStorage.setItem("themeColors", JSON.stringify(color));
+      });
+
+      themeColorsGrid.appendChild(colorButton);
+    });
+
+    const savedColors = localStorage.getItem("themeColors");
+    if (savedColors) {
+      const colors = JSON.parse(savedColors);
+      document.documentElement.style.setProperty(
+        "--color-primary",
+        colors.primary
+      );
+      document.documentElement.style.setProperty(
+        "--color-secondary",
+        colors.secondary
+      );
+      document.documentElement.style.setProperty(
+        "--color-accent",
+        colors.accent
+      );
+    }
+  }
+
+  if (resetSettings) {
+    resetSettings.addEventListener("click", function () {
+      document.body.classList.remove(
+        "font-alexandria",
+        "font-tajawal",
+        "font-cairo"
+      );
+      document.body.classList.add("font-tajawal");
+      localStorage.setItem("selectedFont", "tajawal");
+
+      document.documentElement.style.setProperty("--color-primary", "#6366f1");
+      document.documentElement.style.setProperty(
+        "--color-secondary",
+        "#8b5cf6"
+      );
+      document.documentElement.style.setProperty("--color-accent", "#ec4899");
+      localStorage.removeItem("themeColors");
+
+      fontOptions.forEach((option) => {
+        option.classList.remove("active");
+        option.setAttribute("aria-checked", "false");
+        if (option.getAttribute("data-font") === "tajawal") {
+          option.classList.add("active");
+          option.setAttribute("aria-checked", "true");
+        }
+      });
+
+      alert("تم إعادة الإعدادات إلى حالتها الأصلية");
+    });
+  }
+
+  // ============================================
+  //  SCROLL TO TOP BUTTON
+  // ============================================
+  const scrollToTopButton = document.getElementById("scroll-to-top");
+
+  if (scrollToTopButton) {
+    window.addEventListener("scroll", function () {
+      if (window.pageYOffset > 300) {
+        scrollToTopButton.style.opacity = "1";
+        scrollToTopButton.style.visibility = "visible";
+      } else {
+        scrollToTopButton.style.opacity = "0";
+        scrollToTopButton.style.visibility = "hidden";
+      }
+    });
+
+    scrollToTopButton.addEventListener("click", function () {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    });
+  }
+
+  // ============================================
+  //  CONTACT FORM SUBMISSION
+  // ============================================
+  const contactForm = document.querySelector('form[aria-label=""]');
+  const customSelects = document.querySelectorAll(".custom-select");
+
+  customSelects.forEach((select) => {
+    const selectedText = select.querySelector(".selected-text");
+    const optionsContainer = select.nextElementSibling;
+    const options = optionsContainer.querySelectorAll(".custom-option");
+
+    select.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const isOpen = optionsContainer.style.display === "block";
+
+      document.querySelectorAll(".custom-options").forEach((container) => {
+        container.style.display = "none";
+        container.previousElementSibling.setAttribute("aria-expanded", "false");
+      });
+
+      if (!isOpen) {
+        optionsContainer.style.display = "block";
+        this.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    options.forEach((option) => {
+      option.addEventListener("click", function () {
+        selectedText.textContent = this.textContent;
+        selectedText.classList.remove("text-slate-500", "dark:text-slate-400");
+        selectedText.classList.add("text-slate-800", "dark:text-white");
+
+        optionsContainer.style.display = "none";
+        select.setAttribute("aria-expanded", "false");
+
+        const hiddenInput = document.querySelector(
+          `input[name="${select.getAttribute("data-name")}"]`
+        );
+        if (hiddenInput) {
+          hiddenInput.value = this.getAttribute("data-value");
+        }
+      });
+    });
+
+    document.addEventListener("click", function () {
+      optionsContainer.style.display = "none";
+      select.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const formData = {
+        name: document.getElementById("full-name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        projectType: document.querySelector(
+          '.custom-select[data-name="project-type"] .selected-text'
+        ).textContent,
+        budget: document.querySelector(
+          '.custom-select[data-name="budget"] .selected-text'
+        ).textContent,
+        details: document.getElementById("project-details").value,
+      };
+
+      alert("تم إرسال رسالتك بنجاح! سأتواصل معك قريباً.");
+
+      contactForm.reset();
+
+      document.querySelectorAll(".selected-text").forEach((text) => {
+        text.textContent = text.textContent.includes("")
+          ? text.textContent
+          : "";
+        text.classList.add("text-slate-500", "dark:text-slate-400");
+        text.classList.remove("text-slate-800", "dark:text-white");
+      });
+    });
+  }
+
+  // ============================================
+  //  SMOOTH SCROLL FOR ANCHOR LINKS
+  // ============================================
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", function (e) {
+      e.preventDefault();
+
+      const targetId = this.getAttribute("href");
+      if (targetId === "#") return;
+
+      const targetElement = document.querySelector(targetId);
+      if (targetElement) {
+        window.scrollTo({
+          top: targetElement.offsetTop - 80,
+          behavior: "smooth",
+        });
+      }
+    });
+  });
+
+  // ============================================
+  // . ANIMATIONS ON SCROLL
+  // ============================================
+  const animateOnScroll = function () {
+    const elements = document.querySelectorAll(
+      ".timeline-card-left, .timeline-card-right, .portfolio-item"
+    );
+
+    elements.forEach((element) => {
+      const elementPosition = element.getBoundingClientRect().top;
+      const screenPosition = window.innerHeight / 1.2;
+
+      if (elementPosition < screenPosition) {
+        element.style.opacity = "1";
+        element.style.transform = "translateY(0)";
+      }
+    });
+  };
+
+  document
+    .querySelectorAll(
+      ".timeline-card-left, .timeline-card-right, .portfolio-item"
+    )
+    .forEach((el) => {
+      el.style.opacity = "0";
+      el.style.transform = "translateY(30px)";
+      el.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+    });
+
+  window.addEventListener("scroll", animateOnScroll);
+  window.addEventListener("load", animateOnScroll);
+});
+
+// ============================================
+// INITIALIZATION
+// ============================================
+console.log("Portfolio JS Loaded Successfully!");
